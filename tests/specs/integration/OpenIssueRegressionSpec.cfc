@@ -2,6 +2,90 @@ component extends="tests.resources.ModuleIntegrationSpec" appMapping="/app" {
 
 	function run() {
 		describe( "reported configuration regressions", function() {
+			it( "fails a poison database job with no mapping instead of blocking its queue", function() {
+				var provider = getInstance( "DBProvider@cbq" ).setProperties( {} );
+				var cbqSettings = getInstance( "coldbox:moduleSettings:cbq" );
+				var originalLogFailedJobs = cbqSettings.logFailedJobs;
+				makePublic( provider, "processLockedRecord" );
+				var pool = getInstance( "WorkerPool@cbq" ).setName( "InvalidMapping" );
+				var queue = "invalid-mapping-#createUUID()#";
+				provider.push( queue, getInstance( "@cbq" ).job( "MissingOnThisWorker" ) );
+				var row = provider
+					.newQuery()
+					.from( "cbq_jobs" )
+					.where( "queue", queue )
+					.first();
+				var payload = deserializeJSON( row.payload );
+				payload.mapping = javacast( "null", "" );
+				provider
+					.newQuery()
+					.from( "cbq_jobs" )
+					.where( "id", row.id )
+					.update( {
+						"payload" : serializeJSON( payload ),
+						"reservedBy" : pool.getUniqueId()
+					} );
+				row.payload = serializeJSON( payload );
+				try {
+					cbqSettings.logFailedJobs = true;
+					provider.processLockedRecord( row, pool );
+				} finally {
+					cbqSettings.logFailedJobs = originalLogFailedJobs;
+				}
+				var after = provider
+					.newQuery()
+					.from( "cbq_jobs" )
+					.where( "id", row.id )
+					.first();
+				expect( after.failedDate ?: "" ).notToBe( "" );
+				expect( after.attempts ).toBe( 0 );
+				expect(
+					getInstance( "QueryBuilder@qb" )
+						.from( "cbq_failed_jobs" )
+						.where( "originalId", toString( row.id ) )
+						.where( "exceptionType", "cbq.InvalidJobMapping" )
+						.count()
+				).toBe( 1 );
+			} );
+
+			it( "logs exception diagnostics longer than 255 characters", function() {
+				var cbqSettings = getInstance( "coldbox:moduleSettings:cbq" );
+				var originalLogFailedJobs = cbqSettings.logFailedJobs;
+				var originalId = createUUID();
+				var longValue = repeatString( "diagnostic-", 40 );
+				var job = getInstance( "@cbq" )
+					.job( "MissingOnThisWorker" )
+					.setId( originalId )
+					.onConnection( "db" )
+					.onQueue( "long-diagnostics" );
+				try {
+					cbqSettings.logFailedJobs = true;
+					controller
+						.getInterceptorService()
+						.announce(
+							"onCBQJobFailed",
+							{
+								"job" : job,
+								"exception" : {
+									"type" : longValue,
+									"message" : longValue,
+									"detail" : longValue,
+									"stackTrace" : longValue
+								}
+							}
+						);
+				} finally {
+					cbqSettings.logFailedJobs = originalLogFailedJobs;
+				}
+				var failedLog = getInstance( "QueryBuilder@qb" )
+					.from( "cbq_failed_jobs" )
+					.where( "originalId", originalId )
+					.first();
+				expect( failedLog.exceptionType ).toBe( longValue );
+				expect( failedLog.exceptionMessage ).toBe( longValue );
+				expect( failedLog.exceptionDetail ).toBe( longValue );
+			} );
+
 			it( "stores batches with no optional lifecycle jobs", function() {
 				var batch = getInstance( "@cbq" ).batch( [] );
 				var options = batch.getOptions();

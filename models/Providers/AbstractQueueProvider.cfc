@@ -66,6 +66,16 @@ component accessors="true" {
 		numeric currentAttempt
 	) {
 		var config = deserializeJSON( arguments.payload );
+		if (
+			!config.keyExists( "mapping" ) || isNull( config.mapping ) || !isSimpleValue( config.mapping ) || trim(
+				config.mapping
+			) == ""
+		) {
+			throw(
+				type = "cbq.InvalidJobMapping",
+				message = "Job ###arguments.jobId# has no usable mapping and cannot be executed."
+			);
+		}
 
 		if ( !variables.wirebox.containsInstance( config.mapping ) ) {
 			throw(

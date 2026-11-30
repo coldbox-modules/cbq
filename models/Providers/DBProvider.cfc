@@ -573,6 +573,18 @@ component accessors="true" extends="AbstractQueueProvider" {
 				arguments.record.id,
 				arguments.record.attempts
 			);
+		} catch ( cbq.InvalidJobMapping e ) {
+			var invalidJob = variables.wirebox.getInstance( "NonExecutableJob@cbq" );
+			invalidJob.applyMemento( deserializeJSON( arguments.record.payload ) );
+			invalidJob.setId( arguments.record.id );
+			invalidJob.setMapping( "[missing mapping]" );
+			invalidJob.setCurrentAttempt( arguments.record.attempts );
+			invalidJob.setProviderContext( {
+				"attempt" : arguments.record.attempts,
+				"awaitingExecution" : true
+			} );
+			markJobFailed( invalidJob, arguments.pool, e );
+			return;
 		} catch ( cbq.UnknownJobMapping e ) {
 			// No execution has started. Release only this fetched reservation so
 			// another worker can handle it, without consuming an attempt.

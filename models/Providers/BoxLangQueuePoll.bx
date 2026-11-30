@@ -5,7 +5,17 @@ class {
 		var settings = getApplicationMetadata();
 		var applicationName = settings.name;
 		var pollSettings = {};
-		for ( var key in [ "mappings", "datasource", "defaultDatasource", "datasources", "javaSettings" ] ) {
+		for (
+			var key in [
+				"mappings",
+				"datasource",
+				"defaultDatasource",
+				"datasources",
+				"javaSettings",
+				"ormEnabled",
+				"ormSettings"
+			]
+		) {
 			if ( settings.keyExists( key ) ) {
 				pollSettings[ key ] = duplicate( settings[ key ] );
 			}
