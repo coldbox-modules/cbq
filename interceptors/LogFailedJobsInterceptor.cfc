@@ -46,19 +46,19 @@ component {
 			},
 			"exceptionType" : {
 				"value" : arguments.data.exception.type ?: "",
-				"cfsqltype" : "CF_SQL_VARCHAR",
+				"cfsqltype" : "CF_SQL_LONGVARCHAR",
 				"null" : ( arguments.data.exception.type ?: "" ) == "",
 				"nulls" : ( arguments.data.exception.type ?: "" ) == ""
 			},
 			"exceptionMessage" : {
 				"value" : arguments.data.exception.message ?: "",
-				"cfsqltype" : "CF_SQL_VARCHAR",
+				"cfsqltype" : "CF_SQL_LONGVARCHAR",
 				"null" : ( arguments.data.exception.message ?: "" ) == "",
 				"nulls" : ( arguments.data.exception.message ?: "" ) == ""
 			},
 			"exceptionDetail" : {
 				"value" : arguments.data.exception.detail ?: "",
-				"cfsqltype" : "CF_SQL_VARCHAR",
+				"cfsqltype" : "CF_SQL_LONGVARCHAR",
 				"null" : ( arguments.data.exception.detail ?: "" ) == "",
 				"nulls" : ( arguments.data.exception.detail ?: "" ) == ""
 			},

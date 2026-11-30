@@ -84,12 +84,16 @@ component singleton accessors="true" {
 	}
 
 	public void function incrementTotalJobs( required string id, required numeric count ) {
-		qb.table( variables.batchTableName )
+		var builder = qb.table( variables.batchTableName );
+		var grammar = builder.getGrammar();
+		var totalJobsColumn = grammar.wrapValue( "totalJobs" );
+		var pendingJobsColumn = grammar.wrapValue( "pendingJobs" );
+		builder
 			.where( "id", arguments.id )
 			.update(
 				values = {
-					"totalJobs" : qb.raw( "totalJobs + #count#" ),
-					"pendingJobs" : qb.raw( "pendingJobs + #count#" ),
+					"totalJobs" : qb.raw( "#totalJobsColumn# + #arguments.count#" ),
+					"pendingJobs" : qb.raw( "#pendingJobsColumn# + #arguments.count#" ),
 					"completedDate" : { "value" : 0, "null" : true }
 				},
 				options = variables.defaultQueryOptions
