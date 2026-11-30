@@ -1,3 +1,16 @@
+# v7.2.2
+## 30 Nov 2026 — 16:11:45 UTC
+
+### fix
+
++ __db:__ resolve queue persistence regressions
+ ([cb9c917](https://github.com/coldbox-modules/cbq/commit/cb9c917ec1b55792425fd89958d9fe7efbf5ffef))
+
+### other
+
++ __\*:__ Merge pull request #49 from coldbox-modules/fix/open-issues-45-48 ([dcf96a5](https://github.com/coldbox-modules/cbq/commit/dcf96a50df29c754ddf9f1d8ef149294a34cc8be))
+
+
 # v7.2.1
 ## 18 Nov 2026 — 18:41:26 UTC
 
